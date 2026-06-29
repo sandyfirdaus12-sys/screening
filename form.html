@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Screening Servis & HSCS</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        body { 
+            background-color: #b30000;
+            background-image: 
+                linear-gradient(135deg, #7a0000 0%, #cc0000 25%, transparent 25%),
+                linear-gradient(115deg, transparent 0%, transparent 75%, #ffffff 75%, #ffffff 75.5%, #404040 75.5%, #404040 78%, #141414 78%);
+            background-attachment: fixed;
+            color: white; 
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+            background-size: 18px 18px;
+            z-index: -1;
+        }
+        
+        .logo-image {
+            height: 75px;
+            object-fit: contain;
+            filter: drop-shadow(1px 1px 0px #ffffff) 
+                    drop-shadow(-1px -1px 0px #ffffff) 
+                    drop-shadow(1px -1px 0px #ffffff) 
+                    drop-shadow(-1px 1px 0px #ffffff)
+                    drop-shadow(0px 3px 6px rgba(0,0,0,0.5));
+        }
+
+        .btn-gradient { 
+            background: linear-gradient(to bottom, #1a1a1a, #000000);
+            border: 2px solid #ffffff;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+        .input-field { background-color: #ffffff; color: #000000; border: 2px solid #d1d5db; border-radius: 8px; padding: 8px 12px; width: 100%; outline: none; font-weight: 500; }
+        .input-field:focus { border-color: #000000; box-shadow: 0 0 0 3px rgba(255,255,255,0.3); }
+        .card { background-color: rgba(20, 20, 20, 0.88); border: 2px solid #444444; border-radius: 16px; padding: 20px; backdrop-filter: blur(8px); box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-6">
+
+    <div class="max-w-xl mx-auto w-full space-y-6 z-10 relative">
+        <div class="text-center border-b-2 border-white pb-4 flex flex-col items-center">
+            <div class="mb-2">
+                <img src="mps-logo.png" alt="Logo PT MPS" class="logo-image">
+            </div>
+            <h3 class="text-2xl font-black text-white mt-1 uppercase italic tracking-wider drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]">
+                HONDA SAFETY CHECK SHEET
+            </h3>
+        </div>
+
+        <form id="hscsForm" class="space-y-6" onsubmit="event.preventDefault();">
+            
+            <div class="card space-y-4">
+                <h4 class="text-md font-black uppercase text-red-500 border-b border-gray-800 pb-1 italic tracking-wider">I. Identitas Kendaraan & Pelanggan</h4>
+                
+                <div>
+                    <label class="block text-xs font-bold uppercase mb-1 text-gray-400">NO. BARCODE / ID QR</label>
+                    <input type="text" id="txtNo" class="input-field bg-gray-200 font-bold text-gray-700" readonly>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase mb-1 text-gray-400">NOPOL</label>
+                        <input type="text" id="txtNopol" class="input-field" placeholder="B 1234 ABC" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase mb-1 text-gray-400">TIPE MOTOR</label>
+                        <input type="text" id="txtType" class="input-field" placeholder="VARIO 160" required>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase mb-1 text-gray-400">NAMA PEMILIK</label>
+                    <input type="text" id="txtNama" class="input-field" placeholder="Nama Lengkap" required>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase mb-1 text-gray-400">NO. ENGINE (SIN)</label>
+                        <input type="text" id="txtMesin" class="input-field" placeholder="No. Mesin">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase mb-1 text-gray-400">NO. FRAME (RANK)</label>
+                        <input type="text" id="txtRangka" class="input-field" placeholder="No. Rangka">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase mb-1 text-gray-400">NO. TELP / HP</label>
+                    <input type="text" id="txtNoHP" class="input-field" placeholder="08xxxxxxxxxx" required>
+                </div>
+            </div>
+
+            <div class="card space-y-3">
+                <h4 class="text-md font-black uppercase text-red-500 border-b border-gray-800 pb-1 italic tracking-wider">II. Informasi Bengkel</h4>
+                <div>
+                    <label class="block text-xs font-bold uppercase mb-1 text-gray-400">NAMA MEKANIK</label>
+                    <input type="text" id="txtMekanik" class="input-field" placeholder="Nama Mekanik Pemeriksa" required>
+                </div>
+            </div>
+
+            <div class="card space-y-4">
+                <h4 class="text-md font-black uppercase text-red-500 border-b border-gray-800 pb-1 italic tracking-wider">III. Item Pengecekan</h4>
+                <div id="checklistContainer" class="space-y-3 divide-y divide-gray-800">
+                    </div>
+            </div>
+
+            <div class="card space-y-3">
+                <h4 class="text-md font-black uppercase text-red-500 border-b border-gray-800 pb-1 italic tracking-wider">IV. Catatan / Keterangan</h4>
+                <textarea id="txtKeterangan" class="input-field rounded-lg text-black h-20" placeholder="Tulis catatan kerusakan atau rekomendasi di sini..."></textarea>
+            </div>
+
+            <div class="flex justify-between space-x-4 pt-2">
+                <button type="button" onclick="saveData()" class="btn-gradient flex-grow py-3 rounded-lg font-black text-md uppercase tracking-wider text-white transform active:scale-95 transition-transform">SIMPAN DATA SERVIS</button>
+                <button type="button" onclick="backToScan()" class="bg-neutral-900 border-2 border-gray-600 px-6 py-3 rounded-lg font-bold text-md text-gray-400 hover:text-white transition-colors">BATAL</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // SILAHKAN GANTI 192.168.1.5 DENGAN IP LAPTOP ANDA
+        const WEB_APP_URL = "http://192.168.18.73/api-servis/api.php"; 
+
+        const checklistItems = [
+            { id: "oli_mesin", name: "Oli Mesin / Engine Oil" },
+            { id: "busi", name: "Busi / Spark Plug" },
+            { id: "saringan_udara", name: "Saringan Udara / Air Filter" },
+            { id: "rem_depan", name: "Rem Depan / Front Brake" },
+            { id: "rem_belakang", name: "Rem Belakang / Rear Brake" },
+            { id: "rantai_roda", name: "Rantai Roda / Drive Chain" },
+            { id: "ban_depan", name: "Ban Depan / Front Tire" },
+            { id: "ban_belakang", name: "Ban Belakang / Rear Tire" },
+            { id: "lampu_depan", name: "Lampu Depan / Headlight" },
+            { id: "lampu_belakang", name: "Lampu Belakang / Tail Light" },
+            { id: "lampu_sein", name: "Lampu Sein / Turn Signal" },
+            { id: "klakson", name: "Klakson / Horn" },
+            { id: "aki_battery", name: "Aki / Battery" },
+            { id: "kabel_gas", name: "Kabel Gas / Throttle Cable" },
+            { id: "standar_samping", name: "Standar Samping / Side Stand" }
+        ];
+
+        window.onload = function() {
+            const container = document.getElementById("checklistContainer");
+            checklistItems.forEach((item, index) => {
+                const itemHtml = `
+                    <div class="flex items-center justify-between pt-2">
+                        <span class="text-sm font-medium text-gray-200">${index + 1}. ${item.name}</span>
+                        <div class="flex space-x-4">
+                            <label class="inline-flex items-center space-x-1 cursor-pointer">
+                                <input type="radio" name="${item.id}" value="Baik" checked class="form-radio text-red-600 h-4 w-4">
+                                <span class="text-xs text-green-400 font-bold">BAIK</span>
+                            </label>
+                            <label class="inline-flex items-center space-x-1 cursor-pointer">
+                                <input type="radio" name="${item.id}" value="Perlu Perbaikan" class="form-radio text-red-600 h-4 w-4">
+                                <span class="text-xs text-yellow-400 font-bold">PERBAIKAN</span>
+                            </label>
+                        </div>
+                    </div>`;
+                container.insertAdjacentHTML('beforeend', itemHtml);
+            });
+
+            const scannedNo = localStorage.getItem("scannedNo");
+            const cachedData = localStorage.getItem("scannedData");
+
+            if (!scannedNo) {
+                backToScan();
+                return;
+            }
+
+            document.getElementById("txtNo").value = scannedNo;
+
+            if (cachedData) {
+                const data = JSON.parse(cachedData);
+                if (data.exists) {
+                    document.getElementById("txtNopol").value = data.nopol || "";
+                    document.getElementById("txtNama").value = data.nama || "";
+                    document.getElementById("txtNoHP").value = data.nohp || "";
+                    document.getElementById("txtType").value = data.type || "";
+                    document.getElementById("txtMesin").value = data.mesin || "";
+                    document.getElementById("txtRangka").value = data.rangka || "";
+                }
+            }
+        };
+
+        function saveData() {
+            const no = document.getElementById("txtNo").value;
+            const nopol = document.getElementById("txtNopol").value;
+            const nama = document.getElementById("txtNama").value;
+            const nohp = document.getElementById("txtNoHP").value;
+            const type = document.getElementById("txtType").value;
+            const mesin = document.getElementById("txtMesin").value;
+            const rangka = document.getElementById("txtRangka").value;
+            const mekanik = document.getElementById("txtMekanik").value;
+            const keterangan = document.getElementById("txtKeterangan").value;
+
+            if(!nopol || !nama || !nohp || !type || !mekanik) {
+                Swal.fire('Form Belum Lengkap', 'Mohon isi Nopol, Nama Pemilik, Tipe Motor, No HP, dan Nama Mekanik.', 'warning');
+                return;
+            }
+
+            const checklistResult = {};
+            checklistItems.forEach(item => {
+                const selectedValue = document.querySelector(`input[name="${item.id}"]:checked`).value;
+                checklistResult[item.id] = selectedValue;
+            });
+
+            const payload = {
+                action: "save",
+                no: no,
+                nopol: nopol,
+                nama: nama,
+                nohp: nohp,
+                type: type,
+                mesin: mesin,
+                rangka: rangka,
+                mekanik: mekanik,
+                keterangan: keterangan,
+                checklist: checklistResult
+            };
+
+            Swal.fire({ title: 'Menyimpan data ke MySQL...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+            fetch(WEB_APP_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === "success") {
+                    Swal.fire({
+                        title: 'Berhasil Disimpan',
+                        text: 'Data servis berhasil masuk ke database.',
+                        icon: 'success',
+                        confirmButtonColor: '#3085d6',
+                        confirmButtonText: 'OK'
+                    }).then(() => {
+                        backToScan();
+                    });
+                } else {
+                    Swal.fire('Gagal Menyimpan', data.message, 'error');
+                }
+            })
+            .catch(err => {
+                Swal.close();
+                Swal.fire('Error Database', `Koneksi gagal: ${err.message}`, 'error');
+            });
+        }
+
+        function backToScan() {
+            localStorage.removeItem("scannedNo");
+            localStorage.removeItem("scannedData");
+            window.location.href = "index.html";
+        }
+    </script>
+</body>
+</html>

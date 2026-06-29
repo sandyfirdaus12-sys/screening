@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Screening Servis - Scan QR</title>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        body { 
+            background-color: #b30000;
+            background-image: 
+                linear-gradient(135deg, #7a0000 0%, #cc0000 40%, transparent 40%),
+                linear-gradient(115deg, transparent 0%, transparent 55%, #ffffff 55%, #ffffff 56%, #404040 56%, #404040 59%, #141414 59%);
+            background-attachment: fixed;
+            color: white; 
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+            background-size: 18px 18px;
+            z-index: -1;
+        }
+        
+        /* LOGO BEBAS BLOK PUTIH - BAYANGAN SILUET TEKS */
+        .logo-image {
+            height: 105px;
+            object-fit: contain;
+            filter: drop-shadow(1px 1px 0px #ffffff) 
+                    drop-shadow(-1px -1px 0px #ffffff) 
+                    drop-shadow(1px -1px 0px #ffffff) 
+                    drop-shadow(-1px 1px 0px #ffffff)
+                    drop-shadow(0px 4px 10px rgba(0,0,0,0.5));
+        }
+
+        .btn-gradient { 
+            background: linear-gradient(to bottom, #1a1a1a, #000000);
+            border: 2px solid #ffffff;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+        }
+        .btn-gradient:hover {
+            background: linear-gradient(to bottom, #333333, #1a1a1a);
+        }
+
+        /* UKURAN KAMERA RINGKAS (180PX) */
+        #reader {
+            width: 100%;
+            max-width: 180px;
+            margin: 0 auto;
+            border: 4px solid #ffffff !important;
+            border-radius: 12px;
+            overflow: hidden;
+            background-color: #000;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        }
+        #reader video {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+        }
+        #reader img { display: none !important; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-6">
+
+    <div class="text-center space-y-2 mt-4 flex flex-col items-center z-10">
+        <div class="mb-2">
+            <img src="mps-logo.png" alt="Logo PT MPS" class="logo-image">
+        </div>
+        
+        <h1 class="text-4xl font-black uppercase tracking-widest pt-3 border-t-2 border-white w-full max-w-xs mx-auto text-white drop-shadow-[0_3px_5px_rgba(0,0,0,0.6)] italic">
+            Screening Servis
+        </h1>
+    </div>
+
+    <div class="flex flex-col items-center justify-center flex-grow my-8 z-10">
+        <div class="bg-black bg-opacity-75 backdrop-filter backdrop-blur-md p-6 rounded-2xl border-2 border-red-500 w-full max-w-sm text-center space-y-4 shadow-2xl">
+            <h2 class="text-lg font-black uppercase tracking-wider text-white italic">SCAN HERE</h2>
+            
+            <div id="reader"></div>
+
+            <button onclick="startScan()" class="btn-gradient w-full py-3 px-6 rounded-xl font-bold text-md transform active:scale-95 transition-transform uppercase tracking-wide text-white">
+                START SCANNER
+            </button>
+        </div>
+    </div>
+
+    <div class="text-center text-xs text-white font-bold uppercase tracking-widest pb-2 drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)] z-10">
+        Aplikasi Screening Servis &copy; 2026
+    </div>
+
+    <script>
+        // SILAHKAN GANTI 192.168.1.5 DENGAN IP LAPTOP ANDA
+        const WEB_APP_URL = "http://192.168.18.73/api-servis/api.php"; 
+        let html5QrcodeScanner;
+
+        function startScan() {
+            if (html5QrcodeScanner) {
+                html5QrcodeScanner.clear();
+            }
+
+            html5QrcodeScanner = new Html5Qrcode("reader");
+            html5QrcodeScanner.start(
+                { facingMode: "environment" },
+                { 
+                    fps: 15,
+                    qrbox: function(viewfinderWidth, viewfinderHeight) {
+                        const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+                        const qrboxSize = Math.floor(minEdge * 0.8); 
+                        return { width: qrboxSize, height: qrboxSize };
+                    },
+                    aspectRatio: 1.0
+                },
+                (decodedText) => {
+                    html5QrcodeScanner.stop().then(() => {
+                        fetchDataFromPHP(decodedText.trim());
+                    });
+                },
+                (errorMessage) => { }
+            ).catch(err => {
+                Swal.fire('Gagal Kamera', 'Pastikan izin akses kamera sudah diberikan.', 'error');
+            });
+        }
+
+        function fetchDataFromPHP(scannedId) {
+            Swal.fire({ 
+                title: 'Memverifikasi data...', 
+                html: `Mencari Nomor Barcode: <b class="text-red-500">${scannedId}</b>`,
+                allowOutsideClick: false, 
+                didOpen: () => Swal.showLoading() 
+            });
+
+            const finalUrl = `${WEB_APP_URL}?action=fetch&no=${encodeURIComponent(scannedId)}`;
+
+            fetch(finalUrl, { method: "GET" })
+            .then(res => {
+                if (!res.ok) throw new Error(`HTTP Error! Status: ${res.status}`);
+                return res.json();
+            })
+            .then(data => {
+                Swal.close();
+                
+                if (data.status === "error") {
+                    Swal.fire('Error Server', data.message, 'error');
+                    return;
+                }
+
+                localStorage.setItem("scannedNo", scannedId);
+                localStorage.setItem("scannedData", JSON.stringify(data));
+
+                window.location.href = "form.html"; 
+            })
+            .catch(err => {
+                Swal.close();
+                Swal.fire({
+                    title: 'Gagal Memuat Data',
+                    html: `Detail: <span class="text-red-500">${err.message}</span><br><br><i>Pastikan XAMPP (Apache & MySQL) aktif.</i>`,
+                    icon: 'error'
+                });
+            });
+        }
+    </script>
+</body>
+</html>
